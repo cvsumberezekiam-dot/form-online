@@ -1,0 +1,2016 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Absensi Online & Form Izin/Cuti</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --bg: #0a0f1c;
+            --bg-card: rgba(15, 25, 50, 0.7);
+            --fg: #f0f4f8;
+            --muted: #64748b;
+            --accent: #0d9488;
+            --accent-light: #14b8a6;
+            --accent-glow: rgba(13, 148, 136, 0.3);
+            --amber: #f59e0b;
+            --amber-glow: rgba(245, 158, 11, 0.3);
+            --red: #ef4444;
+            --border: rgba(100, 116, 139, 0.2);
+            --card-border: rgba(13, 148, 136, 0.15);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Particle Canvas */
+        #particles-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Background Gradient Blobs */
+        .bg-blob {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.15;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .bg-blob-1 {
+            width: 600px; height: 600px;
+            background: var(--accent);
+            top: -200px; right: -100px;
+            animation: blobFloat 20s ease-in-out infinite;
+        }
+        .bg-blob-2 {
+            width: 500px; height: 500px;
+            background: var(--amber);
+            bottom: -150px; left: -100px;
+            animation: blobFloat 25s ease-in-out infinite reverse;
+        }
+        .bg-blob-3 {
+            width: 300px; height: 300px;
+            background: #6366f1;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            animation: blobFloat 18s ease-in-out infinite 5s;
+        }
+
+        @keyframes blobFloat {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(30px, -30px) scale(1.05); }
+            66% { transform: translate(-20px, 20px) scale(0.95); }
+        }
+
+        #app {
+            position: relative;
+            z-index: 1;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Glass Card */
+        .glass-card {
+            background: var(--bg-card);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+
+        /* Header */
+        .app-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 28px;
+            margin-bottom: 24px;
+        }
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .logo-icon {
+            width: 48px; height: 48px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 22px;
+            color: white;
+            box-shadow: 0 4px 20px var(--accent-glow);
+        }
+        .logo-text h1 {
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, var(--fg), var(--accent-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .logo-text p {
+            font-size: 12px;
+            color: var(--muted);
+            font-weight: 500;
+        }
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .live-clock {
+            font-size: 14px;
+            color: var(--accent-light);
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            padding: 8px 16px;
+            background: rgba(13, 148, 136, 0.1);
+            border: 1px solid rgba(13, 148, 136, 0.2);
+            border-radius: 10px;
+        }
+        .btn-settings {
+            width: 40px; height: 40px;
+            border-radius: 10px;
+            background: rgba(100, 116, 139, 0.1);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-settings:hover {
+            background: rgba(13, 148, 136, 0.15);
+            color: var(--accent-light);
+            border-color: var(--accent);
+        }
+
+        /* Tab Navigation */
+        .tab-nav {
+            display: flex;
+            gap: 4px;
+            padding: 6px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            margin-bottom: 28px;
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            background: transparent;
+            color: var(--muted);
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .tab-btn:hover {
+            color: var(--fg);
+            background: rgba(100, 116, 139, 0.1);
+        }
+        .tab-btn.active {
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            color: white;
+            box-shadow: 0 4px 20px var(--accent-glow);
+        }
+        .tab-btn i { font-size: 16px; }
+
+        /* Form Section */
+        .form-section {
+            display: none;
+            animation: fadeSlideIn 0.4s ease;
+        }
+        .form-section.active { display: block; }
+
+        @keyframes fadeSlideIn {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Section Header */
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 28px;
+        }
+        .section-header .icon-box {
+            width: 42px; height: 42px;
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px;
+        }
+        .section-header h2 {
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+        .section-header p {
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        /* Form Grid */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .form-grid .full-width { grid-column: 1 / -1; }
+
+        @media (max-width: 640px) {
+            .form-grid { grid-template-columns: 1fr; }
+            .app-header { flex-direction: column; gap: 12px; text-align: center; }
+            .header-right { width: 100%; justify-content: center; }
+        }
+
+        /* Form Group */
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .form-group label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #94a3b8;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .form-group label .required {
+            color: var(--red);
+            font-weight: 700;
+        }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--fg);
+            font-family: inherit;
+            font-size: 14px;
+            transition: all 0.3s;
+            outline: none;
+        }
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+        .form-group input::placeholder,
+        .form-group textarea::placeholder {
+            color: rgba(100, 116, 139, 0.5);
+        }
+        .form-group select option {
+            background: #1e293b;
+            color: var(--fg);
+        }
+        .form-group textarea { resize: vertical; min-height: 100px; }
+        .form-group .input-icon-wrap {
+            position: relative;
+        }
+        .form-group .input-icon-wrap i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted);
+            font-size: 14px;
+            pointer-events: none;
+        }
+        .form-group .input-icon-wrap input,
+        .form-group .input-icon-wrap select {
+            padding-left: 40px;
+        }
+        .form-group .error-msg {
+            font-size: 12px;
+            color: var(--red);
+            display: none;
+        }
+        .form-group.has-error input,
+        .form-group.has-error select,
+        .form-group.has-error textarea {
+            border-color: var(--red);
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15);
+        }
+        .form-group.has-error .error-msg { display: block; }
+
+        /* Webcam Area */
+        .webcam-area {
+            border: 2px dashed var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+            position: relative;
+            aspect-ratio: 4/3;
+            background: rgba(15, 23, 42, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .webcam-area video,
+        .webcam-area img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 0; left: 0;
+        }
+        .webcam-area .placeholder-text {
+            color: var(--muted);
+            text-align: center;
+            z-index: 1;
+        }
+        .webcam-area .placeholder-text i {
+            font-size: 40px;
+            margin-bottom: 8px;
+            display: block;
+        }
+        .webcam-controls {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .webcam-controls button {
+            padding: 8px 16px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: rgba(15, 23, 42, 0.6);
+            color: var(--fg);
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .webcam-controls button:hover {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+        .webcam-controls button.capture-btn {
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            border-color: var(--accent);
+            color: white;
+        }
+
+        /* Location Display */
+        .location-display {
+            padding: 12px 16px;
+            background: rgba(13, 148, 136, 0.08);
+            border: 1px solid rgba(13, 148, 136, 0.2);
+            border-radius: 10px;
+            font-size: 13px;
+            color: var(--accent-light);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .location-display.error {
+            background: rgba(239, 68, 68, 0.08);
+            border-color: rgba(239, 68, 68, 0.2);
+            color: var(--red);
+        }
+
+        /* Status Badge Selector */
+        .status-selector {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+        @media (max-width: 640px) {
+            .status-selector { grid-template-columns: repeat(2, 1fr); }
+        }
+        .status-option {
+            padding: 10px 8px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--muted);
+        }
+        .status-option:hover {
+            border-color: var(--accent);
+            color: var(--fg);
+        }
+        .status-option.selected {
+            border-color: var(--accent);
+            background: rgba(13, 148, 136, 0.12);
+            color: var(--accent-light);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+        .status-option i {
+            display: block;
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+
+        /* Submit Button */
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+        .submit-btn.primary {
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            color: white;
+            box-shadow: 0 4px 24px var(--accent-glow);
+        }
+        .submit-btn.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 32px var(--accent-glow);
+        }
+        .submit-btn.primary:active { transform: translateY(0); }
+        .submit-btn.amber {
+            background: linear-gradient(135deg, #d97706, var(--amber));
+            color: white;
+            box-shadow: 0 4px 24px var(--amber-glow);
+        }
+        .submit-btn.amber:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 32px var(--amber-glow);
+        }
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        .submit-btn .spinner {
+            width: 20px; height: 20px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+            display: none;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* File Upload */
+        .file-upload-area {
+            border: 2px dashed var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .file-upload-area:hover {
+            border-color: var(--accent);
+            background: rgba(13, 148, 136, 0.05);
+        }
+        .file-upload-area i {
+            font-size: 28px;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+        .file-upload-area p {
+            font-size: 13px;
+            color: var(--muted);
+        }
+        .file-upload-area .file-name {
+            font-size: 13px;
+            color: var(--accent-light);
+            font-weight: 600;
+            margin-top: 8px;
+        }
+
+        /* Divider */
+        .form-divider {
+            border: none;
+            border-top: 1px solid var(--border);
+            margin: 28px 0;
+        }
+
+        /* Sub-section Title */
+        .sub-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--fg);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .sub-title i { color: var(--accent-light); }
+
+        /* Day Count Badge */
+        .day-count-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid rgba(245, 158, 11, 0.25);
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--amber);
+        }
+
+        /* History Table */
+        .history-card {
+            padding: 20px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: rgba(15, 23, 42, 0.4);
+            transition: all 0.3s;
+            margin-bottom: 12px;
+        }
+        .history-card:hover {
+            border-color: var(--accent);
+            background: rgba(13, 148, 136, 0.05);
+        }
+        .history-card .history-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+        .history-card .history-type {
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .type-absensi { background: rgba(13,148,136,0.15); color: var(--accent-light); }
+        .type-izin { background: rgba(245,158,11,0.15); color: var(--amber); }
+        .type-cuti { background: rgba(99,102,241,0.15); color: #818cf8; }
+        .history-card .history-body {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 8px;
+            font-size: 13px;
+        }
+        .history-card .history-body .label { color: var(--muted); }
+        .history-card .history-body .value { color: var(--fg); font-weight: 600; }
+        .delete-history-btn {
+            background: none;
+            border: none;
+            color: var(--muted);
+            cursor: pointer;
+            font-size: 14px;
+            padding: 4px;
+            transition: color 0.3s;
+        }
+        .delete-history-btn:hover { color: var(--red); }
+
+        /* Toast */
+        #toast-container {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .toast {
+            padding: 14px 20px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 300px;
+            max-width: 420px;
+            animation: toastIn 0.4s ease;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+        .toast.success {
+            background: #065f46;
+            border: 1px solid #10b981;
+            color: #d1fae5;
+        }
+        .toast.error {
+            background: #7f1d1d;
+            border: 1px solid #ef4444;
+            color: #fecaca;
+        }
+        .toast.info {
+            background: #1e3a5f;
+            border: 1px solid #3b82f6;
+            color: #bfdbfe;
+        }
+        .toast.out { animation: toastOut 0.3s ease forwards; }
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateX(80px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes toastOut {
+            to { opacity: 0; transform: translateX(80px); }
+        }
+
+        /* Modal Overlay */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(8px);
+            z-index: 5000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .modal-overlay.show { display: flex; }
+        .modal-box {
+            background: #111827;
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 36px;
+            max-width: 480px;
+            width: 100%;
+            text-align: center;
+            animation: modalIn 0.4s ease;
+        }
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.9) translateY(20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .modal-box .success-icon {
+            width: 72px; height: 72px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 32px;
+            color: white;
+            box-shadow: 0 4px 30px var(--accent-glow);
+        }
+        .modal-box h3 {
+            font-size: 22px;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+        .modal-box p {
+            font-size: 14px;
+            color: var(--muted);
+            margin-bottom: 24px;
+            line-height: 1.6;
+        }
+        .modal-box .modal-close-btn {
+            padding: 12px 32px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            color: white;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .modal-box .modal-close-btn:hover { transform: translateY(-1px); }
+
+        /* Settings Modal */
+        .settings-box {
+            text-align: left;
+        }
+        .settings-box h3 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+        .empty-state i {
+            font-size: 48px;
+            color: var(--muted);
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+        .empty-state p {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+        /* Pulse animation for live indicator */
+        .live-dot {
+            width: 8px; height: 8px;
+            background: #10b981;
+            border-radius: 50%;
+            display: inline-block;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(16,185,129,0.5); }
+            50% { opacity: 0.8; box-shadow: 0 0 0 6px rgba(16,185,129,0); }
+        }
+
+        /* Reduced motion */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Elements -->
+    <canvas id="particles-canvas"></canvas>
+    <div class="bg-blob bg-blob-1"></div>
+    <div class="bg-blob bg-blob-2"></div>
+    <div class="bg-blob bg-blob-3"></div>
+
+    <!-- Main App -->
+    <div id="app">
+        <!-- Header -->
+        <header class="glass-card app-header">
+            <div class="logo-area">
+                <div class="logo-icon"><i class="fas fa-fingerprint"></i></div>
+                <div class="logo-text">
+                    <h1>AbsenPro SRE</h1>
+                    <p>Sistem Absensi & Izin/Cuti Online</p>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="live-clock">
+                    <span class="live-dot"></span>
+                    <span id="clock-display" style="margin-left:8px;">--:--:--</span>
+                    <span style="margin-left:8px;opacity:0.5;" id="date-display"></span>
+                </div>
+                <button class="btn-settings" onclick="openSettings()" title="Pengaturan Email HRD" aria-label="Pengaturan">
+                    <i class="fas fa-cog"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Tab Navigation -->
+        <nav class="tab-nav" role="tablist">
+            <button class="tab-btn active" onclick="switchTab('absensi')" role="tab" aria-selected="true">
+                <i class="fas fa-user-clock"></i> Absensi
+            </button>
+            <button class="tab-btn" onclick="switchTab('izin')" role="tab" aria-selected="false">
+                <i class="fas fa-calendar-check"></i> Izin / Cuti
+            </button>
+            <button class="tab-btn" onclick="switchTab('riwayat')" role="tab" aria-selected="false">
+                <i class="fas fa-history"></i> Riwayat
+            </button>
+        </nav>
+
+        <!-- =================== ABSENSI FORM =================== -->
+        <section id="tab-absensi" class="form-section active" role="tabpanel">
+            <div class="glass-card" style="padding:32px;">
+                <div class="section-header">
+                    <div class="icon-box" style="background:rgba(13,148,136,0.12);color:var(--accent-light);">
+                        <i class="fas fa-user-clock"></i>
+                    </div>
+                    <div>
+                        <h2>Form Absensi Online</h2>
+                        <p>Catat kehadiran harian Anda secara real-time</p>
+                    </div>
+                </div>
+
+                <form id="form-absensi" novalidate>
+                    <!-- Informasi Karyawan -->
+                    <div class="sub-title"><i class="fas fa-id-card"></i> Informasi Karyawan</div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Nama Lengkap <span class="required">*</span></label>
+                            <div class="input-icon-wrap">
+                                <i class="fas fa-user"></i>
+                                <input type="text" id="abs-nama" placeholder="Masukkan nama lengkap" required>
+                            </div>
+                            <span class="error-msg">Nama lengkap wajib diisi</span>
+                        </div>
+                        <div class="form-group">
+                            <label>NIK / ID Karyawan <span class="required">*</span></label>
+                            <div class="input-icon-wrap">
+                                <i class="fas fa-id-badge"></i>
+                                <input type="text" id="abs-nik" placeholder="Contoh: SRE-000" required>
+                            </div>
+                            <span class="error-msg">NIK wajib diisi</span>
+                        </div>
+                        <div class="form-group">
+                            <label>Departemen <span class="required">*</span></label>
+                            <div class="input-icon-wrap">
+                                <i class="fas fa-building"></i>
+                                <select id="abs-dept" required>
+                                    <option value="">Pilih Departemen</option>
+                                    <option>Human Resource & Development</option>
+                                    <option>Finance & Accounting</option>
+                                    <option>Marketing & Branding</option>
+                                    <option>Information Technology</option>
+                                    <option>Operations & Logistics</option>
+                                    <option>Research & Development</option>
+                                    <option>Sales & Partnership</option>
+                                    <option>Project</option>
+                                    <option>Legal & Compliance</option>
+                                    <option>General Affairs</option>
+                                </select>
+                            </div>
+                            <span class="error-msg">Departemen wajib dipilih</span>
+                        </div>
+                        <div class="form-group">
+                            <label>Jabatan <span class="required">*</span></label>
+                            <div class="input-icon-wrap">
+                                <i class="fas fa-briefcase"></i>
+                                <input type="text" id="abs-jabatan" placeholder="Contoh: Staff Admin" required>
+                            </div>
+                            <span class="error-msg">Jabatan wajib diisi</span>
+                        </div>
+                    </div>
+
+                    <hr class="form-divider">
+
+                    <!-- Waktu & Status -->
+                    <div class="sub-title"><i class="fas fa-clock"></i> Waktu & Status Kehadiran</div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Tanggal <span class="required">*</span></label>
+                            <div class="input-icon-wrap">
+                                <i class="fas fa-calendar"></i>
+                                <input type="date" id="abs-tanggal" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Jam</label>
+                            <div class="input-icon-wrap">
+                                <i class="fas fa-clock"></i>
+                                <input type="time" id="abs-jam" readonly>
+                            </div>
+                        </div>
+                        <div class="form-group full-width">
+                            <label>Status Kehadiran <span class="required">*</span></label>
+                            <div class="status-selector" id="abs-status-selector">
+                                <div class="status-option" data-value="Hadir" onclick="selectStatus(this)">
+                                    <i class="fas fa-check-circle" style="color:#10b981"></i> Hadir
+                                </div>
+                                <div class="status-option" data-value="Terlambat" onclick="selectStatus(this)">
+                                    <i class="fas fa-exclamation-circle" style="color:#f59e0b"></i> Terlambat
+                                </div>
+                                <div class="status-option" data-value="Pulang Awal" onclick="selectStatus(this)">
+                                    <i class="fas fa-sign-out-alt" style="color:#f97316"></i> Pulang Awal
+                                </div>
+                                <div class="status-option" data-value="Lembur" onclick="selectStatus(this)">
+                                    <i class="fas fa-moon" style="color:#8b5cf6"></i> Lembur
+                                </div>
+                                <div class="status-option" data-value="Dinas Luar" onclick="selectStatus(this)">
+                                    <i class="fas fa-car" style="color:#06b6d4"></i> Dinas Luar
+                                </div>
+                                <div class="status-option" data-value="WFH" onclick="selectStatus(this)">
+                                    <i class="fas fa-laptop-house" style="color:#ec4899"></i> WFH
+                                </div>
+                            </div>
+                            <input type="hidden" id="abs-status" required>
+                            <span class="error-msg">Status kehadiran wajib dipilih</span>
+                        </div>
+                    </div>
+
+                    <hr class="form-divider">
+
+                    <!-- Lokasi & Selfie -->
+                    <div class="sub-title"><i class="fas fa-map-marker-alt"></i> Verifikasi Lokasi & Foto</div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Lokasi Saat Ini</label>
+                            <button type="button" onclick="detectLocation()" style="padding:10px 18px;border:1px solid var(--border);border-radius:10px;background:rgba(13,148,136,0.1);color:var(--accent-light);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:8px;margin-bottom:8px;transition:all 0.3s;">
+                                <i class="fas fa-crosshairs"></i> Deteksi Lokasi GPS
+                            </button>
+                            <div class="location-display" id="abs-location" style="display:none;">
+                                <i class="fas fa-map-pin"></i>
+                                <span id="abs-location-text">Mendeteksi...</span>
+                            </div>
+                            <input type="hidden" id="abs-lat">
+                            <input type="hidden" id="abs-lng">
+                        </div>
+                        <div class="form-group">
+                            <label>Foto Selfie (Verifikasi)</label>
+                            <div class="webcam-area" id="webcam-area">
+                                <div class="placeholder-text" id="webcam-placeholder">
+                                    <i class="fas fa-camera"></i>
+                                    <p style="font-size:13px;">Klik "Aktifkan Kamera" untuk verifikasi selfie</p>
+                                </div>
+                                <video id="webcam-video" autoplay playsinline style="display:none;"></video>
+                                <canvas id="webcam-canvas" style="display:none;"></canvas>
+                                <img id="selfie-preview" style="display:none;" alt="Foto selfie">
+                            </div>
+                            <div class="webcam-controls">
+                                <button type="button" onclick="startWebcam()" id="btn-start-cam">
+                                    <i class="fas fa-video"></i> Aktifkan Kamera
+                                </button>
+                                <button type="button" onclick="captureSelfie()" class="capture-btn" id="btn-capture" style="display:none;">
+                                    <i class="fas fa-camera"></i> Ambil Foto
+                                </button>
+                                <button type="button" onclick="resetSelfie()" id="btn-reset-cam" style="display:none;">
+                                    <i class="fas fa-redo"></i> Ulangi
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="form-divider">
+
+                    <!-- Catatan -->
+                    <div class="sub-title"><i class="fas fa-sticky-note"></i> Catatan Tambahan</div>
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <label>Catatan / Keterangan</label>
+                            <textarea id="abs-catatan" placeholder="Opsional: Tambahkan keterangan jika diperlukan (misal: alasan terlambat, detail dinas luar, dll)"></textarea>
+                        </div>
+                    </div>
+
+                    <div style="margin-top:28px;">
+                        <button type="submit" class="submit-btn primary" id="btn-submit-absensi">
+                            <span class="spinner"></span>
+                            <i class="fas fa-paper-plane"></i> Kirim Absensi
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- =================== IZIN/CUTI FORM =================== -->
+        <section id="tab-izin" class="form-section" role="tabpanel">
+            <div class="glass-card" style="padding:32px;">
+                <div class="section-header">
+                    <div class="icon-box" style="background:rgba(245,158,11,0.12);color:var(--amber);">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <div>
+                        <h2>Form Pengajuan Izin / Cuti</h2>
+                        <p>Ajukan izin atau cuti dengan data yang lengkap</p>
+                    </div>
+                </div>
+
+                <form id="form-izin" novalidate>
+                    <!-- Informasi Karyawan -->
+                    <div class="sub-title"><i class="fas fa-id-card"></i> Informasi Karyawan</div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Nama Lengkap <span class="required">*</span></label>
+                            <div class="input-icon-wrap">
+                                <i class="fas fa-user"></i>
+                                <input type="text" id="izin-nama" placeholder="Masukkan nama lengkap" required>
+                            </div>
+                            <span class="error-msg">Nama lengkap wajib diisi</span>
+                        </div>
+                        <div class="form-group">
+                            <label>NIK / ID Karyawan <span class="required">*</span></label>
+                            <div class="input-icon-wrap">
+                                <i class="fas fa-id-badge"></i>
+                                <input type="text" id="izin-nik" placeholder="Contoh: SRE-000" required>
+                            </div>
+                            <span class="error-msg">NIK wajib diisi</span>
+                        </div>
+                        <div class="form-group">
+                            <label>Departemen <span class="required">*</span></label>
+                            <div class="input-icon-wrap">
+                                <i class="fas fa-building"></i>
+                                <select id="izin-dept" required>
+                                    <option value="">Pilih Departemen</option>
+                                    <option>Human Resource & Development</option>
+                                    <option>Finance & Accounting</option>
+                                    <option>Marketing & Branding</option>
+                                    <option>Information Technology</option>
+                                    <option>Operations & Logistics</option>
+                                    <option>Research & Development</option>
+                                    <option>Sales & Partnership</option>
+                                    <option>Project</option>
+                                    <option>Legal & Compliance</option>
+                                    <option>General Affairs</option>
+                                </select>
+                            </div>
+                            <span class="error-msg">Departemen wajib dipilih</span>
+                        </div>
+                        <div class="form-group">
+                            <label>Jabatan <span class="required">*</span></label>
+                            <div class="input-icon-wrap">
+                                <i class="fas fa-briefcase"></i>
+                                <input type="text" id="izin-jabatan" placeholder="Contoh: Staff Admin" required>
+                            </div>
+                            <span class="error-msg">Jabatan wajib diisi</span>
+                        </div>
+                    </div>
+
+                    <hr class="form-divider">
+
+                    <!-- Detail Pengajuan -->
+                    <div class="sub-title"><i class="fas fa-file-alt"></i> Detail Pengajuan</div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Jenis Pengajuan <span class="required">*</span></label>
+                            <div class="input-icon-wrap">
+                                <i class="fas fa-list-alt"></i>
+                                <select id="izin-jenis" required onchange="onJenisChange()">
+                                    <option value="">Pilih Jenis</option>
+                                    <option value="Sakit">Sakit</option>
+                                    <option value="Izin Pribadi">Izin Pribadi</option>
+                                    <option value="Cuti Tahunan">Cuti Tahunan</option>
+                                    <option value="Cuti Melahirkan">Cuti Melahirkan</option>
+                                    <option value="Cuti Menikah">Cuti Menikah</option>
+                                    <option value="Cuti Duka">Cuti Duka</option>
+                                    <option value="Cuti Khusus">Cuti Khusus</option>
+                                    <option value="Dinas Luar">Dinas Luar</option>
+                                    <option value="Lainnya">Lainnya</option>
+                                </select>
+                            </div>
+                            <span class="error-msg">Jenis pengajuan wajib dipilih</span>
+                        </div>
+                        <div class="form-group" id="izin-jenis-lainnya-wrap" style="display:none;">
+                            <label>Jenis Lainnya <span class="required">*</span></label>
+                            <input type="text" id="izin-jenis-lainnya" placeholder="Sebutkan jenis pengajuan">
+                            <span class="error-msg">Jenis pengajuan wajib diisi</span>
+                        </div>
+                        <div class="form-group">
+                            <label>Tanggal Mulai <span class="required">*</span></label>
+                            <div class="input-icon-wrap">
+                                <i class="fas fa-calendar-plus"></i>
+                                <input type="date" id="izin-tgl-mulai" required onchange="hitungHari()">
+                            </div>
+                            <span class="error-msg">Tanggal mulai wajib diisi</span>
+                        </div>
+                        <div class="form-group">
+                            <label>Tanggal Selesai <span class="required">*</span></label>
+                            <div class="input-icon-wrap">
+                                <i class="fas fa-calendar-minus"></i>
+                                <input type="date" id="izin-tgl-selesai" required onchange="hitungHari()">
+                            </div>
+                            <span class="error-msg">Tanggal selesai wajib diisi</span>
+                        </div>
+                        <div class="form-group full-width">
+                            <label>Jumlah Hari Cuti/Izin</label>
+                            <div class="day-count-badge" id="izin-hari-badge">
+                                <i class="fas fa-calculator"></i>
+                                <span id="izin-hari-count">0 hari kerja</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="form-divider">
+
+                    <!-- Keterangan & Dokumen -->
+                    <div class="sub-title"><i class="fas fa-clipboard-list"></i> Keterangan & Dokumen</div>
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <label>Alasan / Keperluan <span class="required">*</span></label>
+                            <textarea id="izin-alasan" placeholder="Jelaskan alasan pengajuan izin/cuti Anda secara detail" required style="min-height:120px;"></textarea>
+                            <span class="error-msg">Alasan wajib diisi</span>
+                        </div>
+                        <div class="form-group full-width">
+                            <label>Upload Dokumen Pendukung</label>
+                            <div class="file-upload-area" onclick="document.getElementById('izin-dokumen').click()">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <p>Klik untuk memilih file (Surat Dokter, SK, dll)</p>
+                                <p style="font-size:11px;color:rgba(100,116,139,0.6);margin-top:4px;">Format: JPG, PNG, PDF (Maks. 5MB)</p>
+                                <div class="file-name" id="izin-file-name"></div>
+                            </div>
+                            <input type="file" id="izin-dokumen" accept=".jpg,.jpeg,.png,.pdf" style="display:none;" onchange="onFileSelect(this)">
+                        </div>
+                    </div>
+
+                    <hr class="form-divider">
+
+                    <!-- Kontak & Delegasi -->
+                    <div class="sub-title"><i class="fas fa-address-book"></i> Kontak & Delegasi Pekerjaan</div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Nomor HP yang Dihubungi <span class="required">*</span></label>
+                            <div class="input-icon-wrap">
+                                <i class="fas fa-phone"></i>
+                                <input type="tel" id="izin-hp" placeholder="08xxxxxxxxxx" required>
+                            </div>
+                            <span class="error-msg">Nomor HP wajib diisi</span>
+                        </div>
+                        <div class="form-group">
+                            <label>Email Pribadi</label>
+                            <div class="input-icon-wrap">
+                                <i class="fas fa-envelope"></i>
+                                <input type="email" id="izin-email-pribadi" placeholder="email@contoh.com">
+                            </div>
+                        </div>
+                        <div class="form-group full-width">
+                            <label>Alamat Selama Izin/Cuti</label>
+                            <textarea id="izin-alamat" placeholder="Alamat lengkap selama Anda izin/cuti" style="min-height:80px;"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Delegasi Pekerjaan ke</label>
+                            <div class="input-icon-wrap">
+                                <i class="fas fa-user-tie"></i>
+                                <input type="text" id="izin-delegasi" placeholder="Nama rekan yang menggantikan">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Kontak Darurat</label>
+                            <div class="input-icon-wrap">
+                                <i class="fas fa-phone-volume"></i>
+                                <input type="tel" id="izin-kontak-darurat" placeholder="Nama & HP kontak darurat">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top:28px;">
+                        <button type="submit" class="submit-btn amber" id="btn-submit-izin">
+                            <span class="spinner"></span>
+                            <i class="fas fa-paper-plane"></i> Kirim Pengajuan Izin/Cuti
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- =================== RIWAYAT =================== -->
+        <section id="tab-riwayat" class="form-section" role="tabpanel">
+            <div class="glass-card" style="padding:32px;">
+                <div class="section-header">
+                    <div class="icon-box" style="background:rgba(99,102,241,0.12);color:#818cf8;">
+                        <i class="fas fa-history"></i>
+                    </div>
+                    <div>
+                        <h2>Riwayat Pengajuan</h2>
+                        <p>Data yang telah berhasil dikirim ke HRD</p>
+                    </div>
+                </div>
+                <div style="display:flex;justify-content:flex-end;margin-bottom:16px;">
+                    <button onclick="clearAllHistory()" style="padding:8px 16px;border:1px solid rgba(239,68,68,0.3);border-radius:8px;background:rgba(239,68,68,0.08);color:#f87171;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;transition:all 0.3s;">
+                        <i class="fas fa-trash-alt"></i> Hapus Semua
+                    </button>
+                </div>
+                <div id="history-list"></div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" aria-live="polite"></div>
+
+    <!-- Success Modal -->
+    <div class="modal-overlay" id="success-modal">
+        <div class="modal-box">
+            <div class="success-icon"><i class="fas fa-check"></i></div>
+            <h3 id="modal-title">Berhasil Terkirim!</h3>
+            <p id="modal-message">Data Anda telah berhasil dikirim ke email HRD.</p>
+            <button class="modal-close-btn" onclick="closeModal()">Tutup</button>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal-overlay" id="settings-modal">
+        <div class="modal-box settings-box">
+            <h3 style="font-size:20px;font-weight:800;"><i class="fas fa-cog" style="color:var(--accent-light);margin-right:8px;"></i>Pengaturan Email HRD</h3>
+            <p style="text-align:center;font-size:13px;color:var(--muted);margin-bottom:20px;">Data form akan dikirim ke email ini</p>
+            <div class="form-group" style="margin-bottom:16px;">
+                <label>Email HRD <span class="required">*</span></label>
+                <input type="email" id="setting-email-hrd" placeholder="hrd@perusahaan.com" style="width:100%;">
+            </div>
+            <div class="form-group" style="margin-bottom:20px;">
+                <label>Nama Perusahaan</label>
+                <input type="text" id="setting-nama-perusahaan" placeholder="PT. Contoh Indonesia" style="width:100%;">
+            </div>
+            <div style="display:flex;gap:10px;">
+                <button onclick="saveSettings()" style="flex:1;padding:12px;border:none;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-light));color:white;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;">
+                    Simpan
+                </button>
+                <button onclick="closeSettings()" style="flex:1;padding:12px;border:1px solid var(--border);border-radius:10px;background:transparent;color:var(--muted);font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;">
+                    Batal
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =====================================================
+        // PARTIKEL BACKGROUND
+        // =====================================================
+        const canvas = document.getElementById('particles-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let mouseX = 0, mouseY = 0;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+        document.addEventListener('mousemove', (e) => { mouseX = e.clientX; mouseY = e.clientY; });
+
+        // Inisialisasi partikel
+        function initParticles() {
+            particles = [];
+            const count = Math.min(60, Math.floor(window.innerWidth / 20));
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: Math.random() * 2 + 0.5,
+                    speedX: (Math.random() - 0.5) * 0.4,
+                    speedY: (Math.random() - 0.5) * 0.4,
+                    opacity: Math.random() * 0.4 + 0.1
+                });
+            }
+        }
+        initParticles();
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, i) => {
+                p.x += p.speedX;
+                p.y += p.speedY;
+                if (p.x < 0) p.x = canvas.width;
+                if (p.x > canvas.width) p.x = 0;
+                if (p.y < 0) p.y = canvas.height;
+                if (p.y > canvas.height) p.y = 0;
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, Math.max(0.5, p.size), 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(13, 148, 136, ${p.opacity})`;
+                ctx.fill();
+
+                // Hubungkan partikel terdekat
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = p.x - particles[j].x;
+                    const dy = p.y - particles[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 120) {
+                        ctx.beginPath();
+                        ctx.moveTo(p.x, p.y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.strokeStyle = `rgba(13, 148, 136, ${0.08 * (1 - dist / 120)})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.stroke();
+                    }
+                }
+
+                // Interaksi dengan mouse
+                const mdx = p.x - mouseX;
+                const mdy = p.y - mouseY;
+                const mdist = Math.sqrt(mdx * mdx + mdy * mdy);
+                if (mdist < 150) {
+                    ctx.beginPath();
+                    ctx.moveTo(p.x, p.y);
+                    ctx.lineTo(mouseX, mouseY);
+                    ctx.strokeStyle = `rgba(20, 184, 166, ${0.15 * (1 - mdist / 150)})`;
+                    ctx.lineWidth = 0.8;
+                    ctx.stroke();
+                }
+            });
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        // =====================================================
+        // JAM LIVE
+        // =====================================================
+        function updateClock() {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const dateStr = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+            document.getElementById('clock-display').textContent = timeStr;
+            document.getElementById('date-display').textContent = dateStr;
+        }
+        updateClock();
+        setInterval(updateClock, 1000);
+
+        // =====================================================
+        // SET DEFAULT TANGGAL & JAM
+        // =====================================================
+        function setDefaultDateTime() {
+            const now = new Date();
+            const dateStr = now.toISOString().split('T')[0];
+            const timeStr = now.toTimeString().slice(0, 5);
+            document.getElementById('abs-tanggal').value = dateStr;
+            document.getElementById('abs-jam').value = timeStr;
+        }
+        setDefaultDateTime();
+
+        // Update jam setiap menit
+        setInterval(() => {
+            const now = new Date();
+            document.getElementById('abs-jam').value = now.toTimeString().slice(0, 5);
+        }, 60000);
+
+        // =====================================================
+        // TAB SWITCHING
+        // =====================================================
+        function switchTab(tabName) {
+            // Sembunyikan semua section
+            document.querySelectorAll('.form-section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => {
+                b.classList.remove('active');
+                b.setAttribute('aria-selected', 'false');
+            });
+
+            // Tampilkan section yang dipilih
+            document.getElementById('tab-' + tabName).classList.add('active');
+            const btns = document.querySelectorAll('.tab-btn');
+            const tabIndex = tabName === 'absensi' ? 0 : tabName === 'izin' ? 1 : 2;
+            btns[tabIndex].classList.add('active');
+            btns[tabIndex].setAttribute('aria-selected', 'true');
+
+            // Muat riwayat jika tab riwayat
+            if (tabName === 'riwayat') renderHistory();
+        }
+
+        // =====================================================
+        // STATUS SELECTOR (ABSENSI)
+        // =====================================================
+        function selectStatus(el) {
+            document.querySelectorAll('#abs-status-selector .status-option').forEach(o => o.classList.remove('selected'));
+            el.classList.add('selected');
+            document.getElementById('abs-status').value = el.dataset.value;
+            // Hapus error
+            el.closest('.form-group').classList.remove('has-error');
+        }
+
+        // =====================================================
+        // GEOLOCATION
+        // =====================================================
+        function detectLocation() {
+            const locDisplay = document.getElementById('abs-location');
+            const locText = document.getElementById('abs-location-text');
+            locDisplay.style.display = 'flex';
+            locDisplay.className = 'location-display';
+            locText.textContent = 'Mendeteksi lokasi...';
+
+            if (!navigator.geolocation) {
+                locDisplay.className = 'location-display error';
+                locText.textContent = 'Geolocation tidak didukung browser ini';
+                return;
+            }
+
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    const lat = pos.coords.latitude.toFixed(6);
+                    const lng = pos.coords.longitude.toFixed(6);
+                    document.getElementById('abs-lat').value = lat;
+                    document.getElementById('abs-lng').value = lng;
+
+                    // Reverse geocoding menggunakan API gratis
+                    fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&accept-language=id`)
+                        .then(r => r.json())
+                        .then(data => {
+                            locText.textContent = data.display_name || `${lat}, ${lng}`;
+                        })
+                        .catch(() => {
+                            locText.textContent = `Lat: ${lat}, Lng: ${lng}`;
+                        });
+                },
+                (err) => {
+                    locDisplay.className = 'location-display error';
+                    locText.textContent = 'Gagal mendeteksi lokasi: ' + err.message;
+                },
+                { enableHighAccuracy: true, timeout: 15000 }
+            );
+        }
+
+        // =====================================================
+        // WEBCAM & SELFIE
+        // =====================================================
+        let webcamStream = null;
+
+        async function startWebcam() {
+            try {
+                const video = document.getElementById('webcam-video');
+                const placeholder = document.getElementById('webcam-placeholder');
+                const preview = document.getElementById('selfie-preview');
+
+                webcamStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }
+                });
+
+                video.srcObject = webcamStream;
+                video.style.display = 'block';
+                placeholder.style.display = 'none';
+                preview.style.display = 'none';
+
+                document.getElementById('btn-start-cam').style.display = 'none';
+                document.getElementById('btn-capture').style.display = 'flex';
+                document.getElementById('btn-reset-cam').style.display = 'none';
+            } catch (err) {
+                showToast('Gagal mengakses kamera: ' + err.message, 'error');
+            }
+        }
+
+        function captureSelfie() {
+            const video = document.getElementById('webcam-video');
+            const canvas = document.getElementById('webcam-canvas');
+            const preview = document.getElementById('selfie-preview');
+
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            const ctxCanvas = canvas.getContext('2d');
+            ctxCanvas.drawImage(video, 0, 0);
+
+            // Tambah timestamp di foto
+            const now = new Date();
+            const stamp = now.toLocaleDateString('id-ID') + ' ' + now.toLocaleTimeString('id-ID');
+            ctxCanvas.fillStyle = 'rgba(0,0,0,0.6)';
+            ctxCanvas.fillRect(10, canvas.height - 40, canvas.width - 20, 30);
+            ctxCanvas.font = '16px Plus Jakarta Sans, sans-serif';
+            ctxCanvas.fillStyle = '#10b981';
+            ctxCanvas.fillText(stamp, 20, canvas.height - 18);
+
+            // Tampilkan preview
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+            preview.src = dataUrl;
+            preview.style.display = 'block';
+            video.style.display = 'none';
+
+            // Stop webcam
+            if (webcamStream) {
+                webcamStream.getTracks().forEach(t => t.stop());
+                webcamStream = null;
+            }
+
+            document.getElementById('btn-capture').style.display = 'none';
+            document.getElementById('btn-reset-cam').style.display = 'flex';
+
+            showToast('Foto selfie berhasil diambil', 'success');
+        }
+
+        function resetSelfie() {
+            const preview = document.getElementById('selfie-preview');
+            preview.style.display = 'none';
+            preview.src = '';
+            document.getElementById('webcam-placeholder').style.display = 'block';
+            document.getElementById('btn-start-cam').style.display = 'flex';
+            document.getElementById('btn-capture').style.display = 'none';
+            document.getElementById('btn-reset-cam').style.display = 'none';
+        }
+
+        // =====================================================
+        // HITUNG HARI KERJA (IZIN/CUTI)
+        // =====================================================
+        function hitungHari() {
+            const mulai = document.getElementById('izin-tgl-mulai').value;
+            const selesai = document.getElementById('izin-tgl-selesai').value;
+            const countEl = document.getElementById('izin-hari-count');
+
+            if (!mulai || !selesai) {
+                countEl.textContent = '0 hari kerja';
+                return;
+            }
+
+            const start = new Date(mulai);
+            const end = new Date(selesai);
+
+            if (end < start) {
+                countEl.textContent = 'Tanggal tidak valid';
+                return;
+            }
+
+            // Hitung hari kerja (Senin-Jumat)
+            let count = 0;
+            let current = new Date(start);
+            while (current <= end) {
+                const day = current.getDay();
+                if (day !== 0 && day !== 6) count++;
+                current.setDate(current.getDate() + 1);
+            }
+
+            countEl.textContent = count + ' hari kerja';
+        }
+
+        // =====================================================
+        // JENIS IZIN CHANGE
+        // =====================================================
+        function onJenisChange() {
+            const val = document.getElementById('izin-jenis').value;
+            const wrap = document.getElementById('izin-jenis-lainnya-wrap');
+            wrap.style.display = val === 'Lainnya' ? 'flex' : 'none';
+        }
+
+        // =====================================================
+        // FILE UPLOAD
+        // =====================================================
+        function onFileSelect(input) {
+            const nameEl = document.getElementById('izin-file-name');
+            if (input.files.length > 0) {
+                const file = input.files[0];
+                if (file.size > 5 * 1024 * 1024) {
+                    showToast('Ukuran file melebihi 5MB', 'error');
+                    input.value = '';
+                    nameEl.textContent = '';
+                    return;
+                }
+                nameEl.textContent = file.name;
+            } else {
+                nameEl.textContent = '';
+            }
+        }
+
+        // =====================================================
+        // VALIDASI FORM
+        // =====================================================
+        function validateField(id, condition) {
+            const group = document.getElementById(id).closest('.form-group');
+            if (!condition) {
+                group.classList.add('has-error');
+                return false;
+            }
+            group.classList.remove('has-error');
+            return true;
+        }
+
+        function validateAbsensi() {
+            let valid = true;
+            if (!validateField('abs-nama', document.getElementById('abs-nama').value.trim())) valid = false;
+            if (!validateField('abs-nik', document.getElementById('abs-nik').value.trim())) valid = false;
+            if (!validateField('abs-dept', document.getElementById('abs-dept').value)) valid = false;
+            if (!validateField('abs-jabatan', document.getElementById('abs-jabatan').value.trim())) valid = false;
+            if (!validateField('abs-status', document.getElementById('abs-status').value)) valid = false;
+            return valid;
+        }
+
+        function validateIzin() {
+            let valid = true;
+            if (!validateField('izin-nama', document.getElementById('izin-nama').value.trim())) valid = false;
+            if (!validateField('izin-nik', document.getElementById('izin-nik').value.trim())) valid = false;
+            if (!validateField('izin-dept', document.getElementById('izin-dept').value)) valid = false;
+            if (!validateField('izin-jabatan', document.getElementById('izin-jabatan').value.trim())) valid = false;
+            if (!validateField('izin-jenis', document.getElementById('izin-jenis').value)) valid = false;
+            if (!validateField('izin-tgl-mulai', document.getElementById('izin-tgl-mulai').value)) valid = false;
+            if (!validateField('izin-tgl-selesai', document.getElementById('izin-tgl-selesai').value)) valid = false;
+            if (!validateField('izin-alasan', document.getElementById('izin-alasan').value.trim())) valid = false;
+            if (!validateField('izin-hp', document.getElementById('izin-hp').value.trim())) valid = false;
+
+            // Validasi jenis lainnya
+            if (document.getElementById('izin-jenis').value === 'Lainnya') {
+                if (!validateField('izin-jenis-lainnya', document.getElementById('izin-jenis-lainnya').value.trim())) valid = false;
+            }
+
+            // Validasi tanggal selesai >= mulai
+            const mulai = document.getElementById('izin-tgl-mulai').value;
+            const selesai = document.getElementById('izin-tgl-selesai').value;
+            if (mulai && selesai && new Date(selesai) < new Date(mulai)) {
+                validateField('izin-tgl-selesai', false);
+                valid = false;
+            }
+
+            return valid;
+        }
+
+        // =====================================================
+        // KIRIM FORM - ABSENSI
+        // =====================================================
+        document.getElementById('form-absensi').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            if (!validateAbsensi()) {
+                showToast('Harap lengkapi semua field yang wajib diisi', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('btn-submit-absensi');
+            const spinner = btn.querySelector('.spinner');
+            btn.disabled = true;
+            spinner.style.display = 'block';
+
+            // Kumpulkan data
+            const data = {
+                type: 'Absensi',
+                timestamp: new Date().toISOString(),
+                nama: document.getElementById('abs-nama').value.trim(),
+                nik: document.getElementById('abs-nik').value.trim(),
+                departemen: document.getElementById('abs-dept').value,
+                jabatan: document.getElementById('abs-jabatan').value.trim(),
+                tanggal: document.getElementById('abs-tanggal').value,
+                jam: document.getElementById('abs-jam').value,
+                status: document.getElementById('abs-status').value,
+                latitude: document.getElementById('abs-lat').value || '-',
+                longitude: document.getElementById('abs-lng').value || '-',
+                lokasi: document.getElementById('abs-location-text')?.textContent || '-',
+                catatan: document.getElementById('abs-catatan').value.trim() || '-',
+                selfie: document.getElementById('selfie-preview').src || '-'
+            };
+
+            // Simpan ke localStorage
+            saveToHistory(data);
+
+            // Kirim ke email HRD
+            await sendToEmail(data);
+
+            // Simulasi delay
+            setTimeout(() => {
+                btn.disabled = false;
+                spinner.style.display = 'none';
+                showSuccessModal('Absensi Berhasil Terkirim!', `Data absensi ${data.nama} pada ${data.tanggal} jam ${data.jam} dengan status ${data.status} telah dikirim ke email HRD.`);
+                document.getElementById('form-absensi').reset();
+                resetSelfie();
+                document.querySelectorAll('#abs-status-selector .status-option').forEach(o => o.classList.remove('selected'));
+                document.getElementById('abs-status').value = '';
+                document.getElementById('abs-location').style.display = 'none';
+                setDefaultDateTime();
+            }, 1500);
+        });
+
+        // =====================================================
+        // KIRIM FORM - IZIN/CUTI
+        // =====================================================
+        document.getElementById('form-izin').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            if (!validateIzin()) {
+                showToast('Harap lengkapi semua field yang wajib diisi', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('btn-submit-izin');
+            const spinner = btn.querySelector('.spinner');
+            btn.disabled = true;
+            spinner.style.display = 'block';
+
+            const jenis = document.getElementById('izin-jenis').value === 'Lainnya'
+                ? document.getElementById('izin-jenis-lainnya').value.trim()
+                : document.getElementById('izin-jenis').value;
+
+            // Hitung hari kerja
+            const mulai = new Date(document.getElementById('izin-tgl-mulai').value);
+            const selesai = new Date(document.getElementById('izin-tgl-selesai').value);
+            let hariKerja = 0;
+            let curr = new Date(mulai);
+            while (curr <= selesai) {
+                const d = curr.getDay();
+                if (d !== 0 && d !== 6) hariKerja++;
+                curr.setDate(curr.getDate() + 1);
+            }
+
+            const data = {
+                type: 'Izin/Cuti',
+                timestamp: new Date().toISOString(),
+                nama: document.getElementById('izin-nama').value.trim(),
+                nik: document.getElementById('izin-nik').value.trim(),
+                departemen: document.getElementById('izin-dept').value,
+                jabatan: document.getElementById('izin-jabatan').value.trim(),
+                jenisPengajuan: jenis,
+                tanggalMulai: document.getElementById('izin-tgl-mulai').value,
+                tanggalSelesai: document.getElementById('izin-tgl-selesai').value,
+                jumlahHari: hariKerja,
+                alasan: document.getElementById('izin-alasan').value.trim(),
+                dokumen: document.getElementById('izin-file-name').textContent || 'Tidak ada',
+                hp: document.getElementById('izin-hp').value.trim(),
+                emailPribadi: document.getElementById('izin-email-pribadi').value.trim() || '-',
+                alamat: document.getElementById('izin-alamat').value.trim() || '-',
+                delegasi: document.getElementById('izin-delegasi').value.trim() || '-',
+                kontakDarurat: document.getElementById('izin-kontak-darurat').value.trim() || '-'
+            };
+
+            // Simpan ke localStorage
+            saveToHistory(data);
+
+            // Kirim ke email HRD
+            await sendToEmail(data);
+
+            setTimeout(() => {
+                btn.disabled = false;
+                spinner.style.display = 'none';
+                showSuccessModal('Pengajuan Izin/Cuti Berhasil!', `Pengajuan ${data.jenisPengajuan} atas nama ${data.nama} selama ${data.jumlahHari} hari kerja telah dikirim ke email HRD untuk diproses.`);
+                document.getElementById('form-izin').reset();
+                document.getElementById('izin-hari-count').textContent = '0 hari kerja';
+                document.getElementById('izin-file-name').textContent = '';
+                document.getElementById('izin-jenis-lainnya-wrap').style.display = 'none';
+            }, 1500);
+        });
+
+        // =====================================================
+        // KIRIM EMAIL KE HRD
+        // =====================================================
+        async function sendToEmail(data) {
+            const emailHRD = localStorage.getItem('hrdEmail') || 'hrd@perusahaan.com';
+            const namaPerusahaan = localStorage.getItem('namaPerusahaan') || 'Perusahaan';
+
+            // Susun body email
+            let body = '';
+            if (data.type === 'Absensi') {
+                body = `=== FORM ABSENSI ONLINE ===\n`;
+                body += `Perusahaan: ${namaPerusahaan}\n`;
+                body += `Waktu Kirim: ${new Date(data.timestamp).toLocaleString('id-ID')}\n\n`;
+                body += `--- Informasi Karyawan ---\n`;
+                body += `Nama Lengkap: ${data.nama}\n`;
+                body += `NIK: ${data.nik}\n`;
+                body += `Departemen: ${data.departemen}\n`;
+                body += `Jabatan: ${data.jabatan}\n\n`;
+                body += `--- Kehadiran ---\n`;
+                body += `Tanggal: ${data.tanggal}\n`;
+                body += `Jam: ${data.jam}\n`;
+                body += `Status: ${data.status}\n\n`;
+                body += `--- Verifikasi ---\n`;
+                body += `Latitude: ${data.latitude}\n`;
+                body += `Longitude: ${data.longitude}\n`;
+                body += `Lokasi: ${data.lokasi}\n\n`;
+                body += `--- Catatan ---\n`;
+                body += `${data.catatan}\n\n`;
+                body += `---\nDikirim melalui Sistem Absensi Online`;
+            } else {
+                body = `=== FORM PENGAJUAN IZIN/CUTI ===\n`;
+                body += `Perusahaan: ${namaPerusahaan}\n`;
+                body += `Waktu Kirim: ${new Date(data.timestamp).toLocaleString('id-ID')}\n\n`;
+                body += `--- Informasi Karyawan ---\n`;
+                body += `Nama Lengkap: ${data.nama}\n`;
+                body += `NIK: ${data.nik}\n`;
+                body += `Departemen: ${data.departemen}\n`;
+                body += `Jabatan: ${data.jabatan}\n\n`;
+                body += `--- Detail Pengajuan ---\n`;
+                body += `Jenis: ${data.jenisPengajuan}\n`;
+                body += `Tanggal Mulai: ${data.tanggalMulai}\n`;
+                body += `Tanggal Selesai: ${data.tanggalSelesai}\n`;
+                body += `Jumlah Hari Kerja: ${data.jumlahHari} hari\n\n`;
+                body += `--- Alasan ---\n`;
+                body += `${data.alasan}\n\n`;
+                body += `--- Dokumen Pendukung ---\n`;
+                body += `${data.dokumen}\n\n`;
+                body += `--- Kontak & Delegasi ---\n`;
+                body += `No. HP: ${data.hp}\n`;
+                body += `Email Pribadi: ${data.emailPribadi}\n`;
+                body += `Alamat: ${data.alamat}\n`;
+                body += `Delegasi ke: ${data.delegasi}\n`;
+                body += `Kontak Darurat: ${data.kontakDarurat}\n\n`;
+                body += `---\nDikirim melalui Sistem Absensi Online`;
+            }
+
+            const subject = data.type === 'Absensi'
+                ? `[ABSENSI] ${data.nama} - ${data.tanggal}`
+                : `[IZIN/CUTI] ${data.nama} - ${data.jenisPengajuan} (${data.jumlahHari} hari)`;
+
+            // Metode 1: FormSubmit.co (pengiriman AJAX ke layanan gratis)
+            try {
+                const formData = new FormData();
+                formData.append('_subject', subject);
+                formData.append('_template', 'box');
+                formData.append('_captcha', 'false');
+
+                // Flatten data ke formData
+                if (data.type === 'Absensi') {
+                    formData.append('Nama Lengkap', data.nama);
+                    formData.append('NIK', data.nik);
+                    formData.append('Departemen', data.departemen);
+                    formData.append('Jabatan', data.jabatan);
+                    formData.append('Tanggal', data.tanggal);
+                    formData.append('Jam', data.jam);
+                    formData.append('Status Kehadiran', data.status);
+                    formData.append('Latitude', data.latitude);
+                    formData.append('Longitude', data.longitude);
+                    formData.append('Lokasi', data.lokasi);
+                    formData.append('Catatan', data.catatan);
+                } else {
+                    formData.append('Nama Lengkap', data.nama);
+                    formData.append('NIK', data.nik);
+                    formData.append('Departemen', data.departemen);
+                    formData.append('Jabatan', data.jabatan);
+                    formData.append('Jenis Pengajuan', data.jenisPengajuan);
+                    formData.append('Tanggal Mulai', data.tanggalMulai);
+                    formData.append('Tanggal Selesai', data.tanggalSelesai);
+                    formData.append('Jumlah Hari Kerja', data.jumlahHari + ' hari');
+                    formData.append('Alasan', data.alasan);
+                    formData.append('Dokumen', data.dokumen);
+                    formData.append('No HP', data.hp);
+                    formData.append('Email Pribadi', data.emailPribadi);
+                    formData.append('Alamat', data.alamat);
+                    formData.append('Delegasi', data.delegasi);
+                    formData.append('Kontak Darurat', data.kontakDarurat);
+                }
+
+                const response = await fetch(`https://formsubmit.co/ajax/${emailHRD}`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (response.ok) {
+                    showToast('Data berhasil dikirim ke email HRD via FormSubmit', 'success');
+                } else {
+                    throw new Error('FormSubmit error');
+                }
+            } catch (err) {
+                // Fallback: Buka mailto link
+                console.log('FormSubmit gagal, menggunakan mailto fallback:', err);
+                const mailtoLink = `mailto:${emailHRD}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+                window.open(mailtoLink, '_blank');
+                showToast('FormSubmit tidak tersedia. Email client dibuka sebagai alternatif.', 'info');
+            }
+        }
+
+        // =====================================================
+        // LOCALSTORAGE - RIWAYAT
+        // =====================================================
+        function saveToHistory(data) {
+            const history = JSON.parse(localStorage.getItem('absensiHistory') || '[]');
+            data.id = Date.now();
+            history.unshift(data);
+            // Simpan maks 50 data
+            if (history.length > 50) history.pop();
+            localStorage.setItem('absensiHistory', JSON.stringify(history));
+        }
+
+        function getHistory() {
+            return JSON.parse(localStorage.getItem('absensiHistory') || '[]');
+        }
+
+        function renderHistory() {
+            const list = document.getElementById('history-list');
+            const history = getHistory();
+
+            if (history.length === 0) {
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <p>Belum ada riwayat pengajuan</p>
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = history.map(item => {
+                const typeClass = item.type === 'Absensi' ? 'type-absensi' : item.type === 'Izin/Cuti' ? 'type-izin' : 'type-cuti';
+                const waktu = new Date(item.timestamp).toLocaleString('id-ID');
+
+                let details = '';
+                if (item.type === 'Absensi') {
+                    details = `
+                        <div><span class="label">NIK:</span> <span class="value">${item.nik}</span></div>
+                        <div><span class="label">Departemen:</span> <span class="value">${item.departemen}</span></div>
+                        <div><span class="label">Tanggal:</span> <span class="value">${item.tanggal}</span></div>
+                        <div><span class="label">Jam:</span> <span class="value">${item.jam}</span></div>
+                        <div><span class="label">Status:</span> <span class="value">${item.status}</span></div>
+                        <div><span class="label">Catatan:</span> <span class="value">${item.catatan}</span></div>
+                    `;
+                } else {
+                    details = `
+                        <div><span class="label">NIK:</span> <span class="value">${item.nik}</span></div>
+                        <div><span class="label">Jenis:</span> <span class="value">${item.jenisPengajuan}</span></div>
+                        <div><span class="label">Mulai:</span> <span class="value">${item.tanggalMulai}</span></div>
+                        <div><span class="label">Selesai:</span> <span class="value">${item.tanggalSelesai}</span></div>
+                        <div><span class="label">Durasi:</span> <span class="value">${item.jumlahHari} hari kerja</span></div>
+                        <div><span class="label">Alasan:</span> <span class="value">${item.alasan}</span></div>
+                    `;
+                }
+
+                return `
+                    <div class="history-card">
+                        <div class="history-header">
+                            <span class="history-type ${typeClass}">${item.type}</span>
+                            <div style="display:flex;align-items:center;gap:10px;">
+                                <span style="font-size:12px;color:var(--muted);">${waktu}</span>
+                                <button class="delete-history-btn" onclick="deleteHistory(${item.id})" title="Hapus" aria-label="Hapus riwayat">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div style="font-weight:700;font-size:15px;margin-bottom:8px;">${item.nama}</div>
+                        <div class="history-body">${details}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function deleteHistory(id) {
+            let history = getHistory();
+            history = history.filter(item => item.id !== id);
+            localStorage.setItem('absensiHistory', JSON.stringify(history));
+            renderHistory();
+            showToast('Riwayat dihapus', 'info');
+        }
+
+        function clearAllHistory() {
+            if (getHistory().length === 0) {
+                showToast('Tidak ada riwayat untuk dihapus', 'info');
+                return;
+            }
+            localStorage.removeItem('absensiHistory');
+            renderHistory();
+            showToast('Semua riwayat berhasil dihapus', 'success');
+        }
+
+        // =====================================================
+        // TOAST NOTIFICATION
+        // =====================================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+
+            const iconMap = {
+                success: 'fa-check-circle',
+                error: 'fa-exclamation-circle',
+                info: 'fa-info-circle'
+            };
+
+            toast.innerHTML = `<i class="fas ${iconMap[type] || iconMap.info}"></i> ${message}`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('out');
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        // =====================================================
+        // MODAL
+        // =====================================================
+        function showSuccessModal(title, message) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-message').textContent = message;
+            document.getElementById('success-modal').classList.add('show');
+        }
+
+        function closeModal() {
+            document.getElementById('success-modal').classList.remove('show');
+        }
+
+        // =====================================================
+        // SETTINGS
+        // =====================================================
+        function openSettings() {
+            const email = localStorage.getItem('hrdEmail') || '';
+            const perusahaan = localStorage.getItem('namaPerusahaan') || '';
+            document.getElementById('setting-email-hrd').value = email;
+            document.getElementById('setting-nama-perusahaan').value = perusahaan;
+            document.getElementById('settings-modal').classList.add('show');
+        }
+
+        function closeSettings() {
+            document.getElementById('settings-modal').classList.remove('show');
+        }
+
+        function saveSettings() {
+            const email = document.getElementById('setting-email-hrd').value.trim();
+            const perusahaan = document.getElementById('setting-nama-perusahaan').value.trim();
+
+            if (!email) {
+                showToast('Email HRD wajib diisi', 'error');
+                return;
+            }
+
+            localStorage.setItem('hrdEmail', email);
+            localStorage.setItem('namaPerusahaan', perusahaan);
+            closeSettings();
+            showToast('Pengaturan berhasil disimpan', 'success');
+        }
+
+        // =====================================================
+        // INPUT FIELD REAL-TIME VALIDATION CLEAR
+        // =====================================================
+        document.querySelectorAll('input, select, textarea').forEach(el => {
+            el.addEventListener('input', () => {
+                const group = el.closest('.form-group');
+                if (group) group.classList.remove('has-error');
+            });
+        });
+
+        // =====================================================
+        // INISIALISASI
+        // =====================================================
+        // Set default HRD email jika belum ada
+        if (!localStorage.getItem('hrdEmail')) {
+            localStorage.setItem('hrdEmail', 'hrd@perusahaan.com');
+        }
+        if (!localStorage.getItem('namaPerusahaan')) {
+            localStorage.setItem('namaPerusahaan', 'PT. Contoh Indonesia');
+        }
+    </script>
+</body>
+</html>
